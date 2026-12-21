@@ -129,16 +129,29 @@ export function parseDecimalField(fieldName: string, value: string): string {
 }
 
 /**
- * Look up an enum value by its human-facing value. Mirrors
- * `_get_enum_by_value`: unknown values raise a user-facing ValueError.
+ * Look up an enum member by its human-facing value and return the member NAME
+ * stored in PostgreSQL (mirroring SQLAlchemy's `db.Enum()` storage). Unknown
+ * values raise a user-facing ValueError, like `_get_enum_by_value`.
  */
 export function getEnumByValue<T extends Record<string, string>>(
   enumObject: T,
   enumName: string,
   value: string,
-): string {
-  for (const enumValue of Object.values(enumObject)) {
-    if (enumValue === value) return enumValue;
+): keyof T & string {
+  for (const [name, enumValue] of Object.entries(enumObject)) {
+    if (enumValue === value) return name;
   }
   throw new ValidationError(`Invalid value for ${enumName}: ${value}`);
+}
+
+/**
+ * Map a stored enum member name back to its human-facing value (mirrors
+ * reading `enum_member.value` off a SQLAlchemy model attribute). Unknown
+ * names pass through defensively rather than throwing on render.
+ */
+export function enumValueForName<T extends Record<string, string>>(
+  enumObject: T,
+  name: string,
+): string {
+  return enumObject[name] ?? name;
 }

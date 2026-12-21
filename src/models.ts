@@ -14,50 +14,53 @@ import {
 
 /**
  * Enum value sets mirroring `src/models.py`. The object keys mirror the Python
- * enum member names; the values are the human-facing values stored in
- * PostgreSQL enum types.
+ * enum member names; the values are the human-facing form values.
+ *
+ * Like SQLAlchemy's `db.Enum()`, the PostgreSQL enum types store the member
+ * NAMES (e.g. 'OWNED', 'INTERNAL'), which is what the `data/` import scripts
+ * (`UPPER(x)::siteownership`) depend on. The app maps between the stored
+ * names and the human-facing values at the query/input boundaries.
  */
+export const SITE_OWNERSHIP_NAMES = ["OWNED", "LEASED", "P3", "OTHER", "OCCUPIED"] as const;
+export const SITE_STATUS_NAMES = ["ACTIVE", "INACTIVE", "PLANNED"] as const;
+export const ORGANIZATION_TYPE_NAMES = ["INTERNAL", "EXTERNAL"] as const;
+export const INSTALLATION_STATUS_NAMES = ["PLANNED", "INSTALLED", "MAINTENANCE", "RETIRED"] as const;
+
 export const SITE_OWNERSHIP = {
   OWNED: "Owned",
   LEASED: "Leased",
   P3: "P3",
   OTHER: "Other",
   OCCUPIED: "Occupied",
-} as const;
+} as const satisfies Record<(typeof SITE_OWNERSHIP_NAMES)[number], string>;
 
 export const SITE_STATUS = {
   ACTIVE: "Active",
   INACTIVE: "Inactive",
   PLANNED: "Planned",
-} as const;
+} as const satisfies Record<(typeof SITE_STATUS_NAMES)[number], string>;
 
 export const ORGANIZATION_TYPE = {
   INTERNAL: "Internal",
   EXTERNAL: "External",
-} as const;
+} as const satisfies Record<(typeof ORGANIZATION_TYPE_NAMES)[number], string>;
 
 export const INSTALLATION_STATUS = {
   PLANNED: "Planned",
   INSTALLED: "Installed",
   MAINTENANCE: "Maintenance",
   RETIRED: "Retired",
-} as const;
+} as const satisfies Record<(typeof INSTALLATION_STATUS_NAMES)[number], string>;
 
-export const siteOwnershipEnum = pgEnum("siteownership", [
-  "Owned",
-  "Leased",
-  "P3",
-  "Other",
-  "Occupied",
-]);
-export const siteStatusEnum = pgEnum("sitestatus", ["Active", "Inactive", "Planned"]);
-export const organizationTypeEnum = pgEnum("organizationtype", ["Internal", "External"]);
-export const installationStatusEnum = pgEnum("installationstatus", [
-  "Planned",
-  "Installed",
-  "Maintenance",
-  "Retired",
-]);
+export const SITE_OWNERSHIP_VALUES = Object.values(SITE_OWNERSHIP);
+export const SITE_STATUS_VALUES = Object.values(SITE_STATUS);
+export const ORGANIZATION_TYPE_VALUES = Object.values(ORGANIZATION_TYPE);
+export const INSTALLATION_STATUS_VALUES = Object.values(INSTALLATION_STATUS);
+
+export const siteOwnershipEnum = pgEnum("siteownership", SITE_OWNERSHIP_NAMES);
+export const siteStatusEnum = pgEnum("sitestatus", SITE_STATUS_NAMES);
+export const organizationTypeEnum = pgEnum("organizationtype", ORGANIZATION_TYPE_NAMES);
+export const installationStatusEnum = pgEnum("installationstatus", INSTALLATION_STATUS_NAMES);
 
 export const organizations = pgTable("organizations", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
@@ -112,7 +115,7 @@ export const systems = pgTable(
       () => organizations.id,
     ),
     equipmentCondition: varchar("equipment_condition", { length: 50 }), // e.g., New, Good, Fair, Poor
-    status: installationStatusEnum("status").notNull().default("Planned"),
+    status: installationStatusEnum("status").notNull().default("PLANNED"),
     siteId: integer("site_id")
       .notNull()
       .references(() => sites.id),

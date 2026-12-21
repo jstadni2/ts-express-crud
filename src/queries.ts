@@ -1,8 +1,12 @@
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "./db.js";
-import { HttpError } from "./helpers.js";
+import { enumValueForName, HttpError } from "./helpers.js";
 import {
+  INSTALLATION_STATUS,
+  ORGANIZATION_TYPE,
+  SITE_OWNERSHIP,
+  SITE_STATUS,
   contacts,
   organizations,
   siteContacts,
@@ -169,7 +173,7 @@ function systemView(row: SystemRow, contactOptions: ContactOption[]): SystemView
     warranty_expiry_date: row.system.warrantyExpiryDate,
     installer_organization_id: row.system.installerOrganizationId,
     equipment_condition: row.system.equipmentCondition,
-    status: row.system.status,
+    status: enumValueForName(INSTALLATION_STATUS, row.system.status),
     site_id: row.system.siteId,
     responsible_organization_id: row.system.responsibleOrganizationId,
     last_updated: (row.system.lastUpdated as unknown as string) ?? null,
@@ -223,6 +227,7 @@ export interface SystemInput {
   warrantyExpiryDate: string | null;
   installerOrganizationId: number | null;
   equipmentCondition: string | null;
+  /** Stored INSTALLATION_STATUS member name (e.g. 'INSTALLED'). */
   status: string;
   siteId: number;
   responsibleOrganizationId: number | null;
@@ -317,8 +322,8 @@ function siteView(row: SiteRow, contactIds: number[], contactOptions: ContactOpt
     postal_code: row.site.postalCode,
     country: row.site.country,
     building_code: row.site.buildingCode,
-    ownership: row.site.ownership,
-    status: row.site.status,
+    ownership: enumValueForName(SITE_OWNERSHIP, row.site.ownership),
+    status: enumValueForName(SITE_STATUS, row.site.status),
     description: row.site.description,
     longitude: row.site.longitude,
     latitude: row.site.latitude,
@@ -399,7 +404,9 @@ export interface SiteInput {
   postalCode: string;
   country: string;
   buildingCode: string;
+  /** Stored SITE_OWNERSHIP member name (e.g. 'OWNED'). */
   ownership: string;
+  /** Stored SITE_STATUS member name (e.g. 'ACTIVE'). */
   status: string;
   description: string | null;
   longitude: string | null;
@@ -504,7 +511,7 @@ export async function listOrganizations(): Promise<OrganizationView[]> {
   return rows.map((row) => ({
     id: row.id,
     name: row.name,
-    org_type: row.orgType,
+    org_type: enumValueForName(ORGANIZATION_TYPE, row.orgType),
     description: row.description,
   }));
 }
@@ -517,11 +524,17 @@ export async function getOrganizationOr404(organizationId: number): Promise<Orga
     .limit(1);
   if (rows.length === 0) throw new HttpError(404);
   const row = rows[0];
-  return { id: row.id, name: row.name, org_type: row.orgType, description: row.description };
+  return {
+    id: row.id,
+    name: row.name,
+    org_type: enumValueForName(ORGANIZATION_TYPE, row.orgType),
+    description: row.description,
+  };
 }
 
 export interface OrganizationInput {
   name: string;
+  /** Stored ORGANIZATION_TYPE member name (e.g. 'INTERNAL'). */
   orgType: string;
   description: string | null;
 }

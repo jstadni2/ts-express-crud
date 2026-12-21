@@ -237,9 +237,13 @@ export async function filterTable(
 }
 
 export async function expectRequiredMessage(page: Page, inputSelector: string): Promise<void> {
-  const message = await page.locator(inputSelector).evaluate("el => el.validationMessage");
+  // Note: evaluate must receive a real function — the string-expression form
+  // ("el => el.validationMessage") returns undefined in Playwright 1.65.
+  const message = await page
+    .locator(inputSelector)
+    .evaluate((el) => (el as HTMLInputElement).validationMessage);
   expect(typeof message).toBe("string");
-  expect((message as string).trim()).not.toBe("");
+  expect(message.trim()).not.toBe("");
 }
 
 export async function setActiveRole(
