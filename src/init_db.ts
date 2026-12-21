@@ -6,19 +6,19 @@ import { closePool, pool } from "./db.js";
  */
 const DDL = `
 DO $$ BEGIN
-  CREATE TYPE siteownership AS ENUM ('Owned', 'Leased', 'P3', 'Other', 'Occupied');
+  CREATE TYPE siteownership AS ENUM ('OWNED', 'LEASED', 'P3', 'OTHER', 'OCCUPIED');
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 DO $$ BEGIN
-  CREATE TYPE sitestatus AS ENUM ('Active', 'Inactive', 'Planned');
+  CREATE TYPE sitestatus AS ENUM ('ACTIVE', 'INACTIVE', 'PLANNED');
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 DO $$ BEGIN
-  CREATE TYPE organizationtype AS ENUM ('Internal', 'External');
+  CREATE TYPE organizationtype AS ENUM ('INTERNAL', 'EXTERNAL');
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 DO $$ BEGIN
-  CREATE TYPE installationstatus AS ENUM ('Planned', 'Installed', 'Maintenance', 'Retired');
+  CREATE TYPE installationstatus AS ENUM ('PLANNED', 'INSTALLED', 'MAINTENANCE', 'RETIRED');
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 CREATE TABLE IF NOT EXISTS organizations (
@@ -66,7 +66,7 @@ CREATE TABLE IF NOT EXISTS systems (
   warranty_expiry_date date,
   installer_organization_id integer REFERENCES organizations(id),
   equipment_condition varchar(50),
-  status installationstatus NOT NULL DEFAULT 'Planned',
+  status installationstatus NOT NULL DEFAULT 'PLANNED',
   site_id integer NOT NULL REFERENCES sites(id),
   responsible_organization_id integer REFERENCES organizations(id),
   last_updated timestamptz NOT NULL DEFAULT now(),
