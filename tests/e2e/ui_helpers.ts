@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, type APIResponse, type Locator, type Page } from "@playwright/test";
 
-/** Default e2e base URL, mirroring tests/e2e/conftest.py. */
+/** Default e2e base URL (overridable via the E2E_BASE_URL environment variable). */
 export function baseUrl(): string {
   return process.env.E2E_BASE_URL ?? "http://127.0.0.1:5010";
 }
@@ -213,7 +213,7 @@ export async function visibleColumnValues(
   return values;
 }
 
-/** Code-point sort by lowercased value, mirroring Python's `sorted(key=str.lower)`. */
+/** Code-point sort by lowercased value (case-insensitive ordering). */
 export function sortedLower(values: string[]): string[] {
   return [...values].sort((a, b) => {
     const la = a.toLowerCase();

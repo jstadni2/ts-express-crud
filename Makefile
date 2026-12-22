@@ -6,13 +6,12 @@ POSTGRES_DB ?= avdb
 
 NODE ?= node
 NPM ?= npm
-PYTHON ?= .venv/bin/python
 E2E_BASE_URL := http://127.0.0.1:$(E2E_PORT)
 E2E_PORT := 5010
 E2E_POSTGRES_PORT ?= 5433
 
 .PHONY: up up-recreate build typecheck db db-session import-sites import-fake-records sso-client-secret \
-	e2e-db e2e-db-session e2e-db-down e2e-server e2e-test e2e-test-ts up-auth
+	e2e-db e2e-db-session e2e-db-down e2e-server e2e-test up-auth
 
 up:
 	docker compose up --build
@@ -79,17 +78,8 @@ e2e-server: build
 	PORT=$(E2E_PORT) \
 	node dist/dev/app_dev.js
 
-# Run the Pytest-Playwright browser tests (ported from the Flask app).
-e2e-test:
-	@set -e; \
-	if ! lsof -iTCP:$(E2E_PORT) -sTCP:LISTEN >/dev/null 2>&1; then \
-		echo "No server found on $(E2E_BASE_URL). Start it first with: make e2e-server" >&2; \
-		exit 1; \
-	fi; \
-	E2E_BASE_URL=$(E2E_BASE_URL) $(PYTHON) -m pytest -q tests/e2e
-
 # Run the Playwright TypeScript e2e tests.
-e2e-test-ts:
+e2e-test:
 	@set -e; \
 	if ! lsof -iTCP:$(E2E_PORT) -sTCP:LISTEN >/dev/null 2>&1; then \
 		echo "No server found on $(E2E_BASE_URL). Start it first with: make e2e-server" >&2; \
