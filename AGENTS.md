@@ -65,3 +65,24 @@ Guidelines:
 - Keep e2e tests user-facing: exercise routes and forms through the browser instead of direct database writes unless explicitly requested.
 - The two suites must stay behaviorally equivalent: when changing one suite, apply the same change to the other.
 - If needed after test runs, clean up with `make e2e-db-down`.
+
+## Git & Pull Request Workflow
+
+You MUST follow this workflow for every new feature, bug fix, or update. Never commit directly to `main` or `master`.
+
+### 1. Branch Before Coding
+- Before modifying any files, check your current branch (`git branch --show-current`).
+- If you are on `main` or `master`, pull the latest changes and create a new branch using a descriptive prefix:
+  - `feat/<short-description>` for new features
+  - `fix/<short-description>` for bug fixes
+  - `chore/<short-description>` for refactors, dependencies, or docs
+
+### 2. Commit & Push
+- Keep commits focused and atomic with clear, imperative commit messages (e.g., `Add user authentication middleware`).
+- Ensure all tests and linters pass locally before pushing.
+- Push your feature branch to the remote repository (`git push -u origin <branch-name>`).
+
+### 3. Open a Pull Request
+- Once the changes are pushed, immediately create a Pull Request targeting the default branch (using `gh pr create` if the GitHub CLI is available).
+- Include a clear summary of the changes, the motivation behind the update, and how it was tested.
+- Stop and wait for review/approval before merging or starting unrelated work.
