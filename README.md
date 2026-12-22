@@ -352,10 +352,7 @@ The local development infrastructure provides several Docker configurations to s
 
 ### End-to-End Testing (Playwright)
 
-Use the following commands or existing Makefile targets to run browser-based end-to-end tests against an isolated test database. Two equivalent suites live in `tests/e2e/`:
-
-- `tests/e2e/*.py` — the Pytest-Playwright suite ported from the Flask app, pointed at the Node.js server. Prerequisite: a Python virtual environment with `requirements-test.txt` installed (`.venv/bin/python -m venv .venv && .venv/bin/pip install -r requirements-test.txt`) and `playwright install chromium`.
-- `tests/e2e/*.spec.ts` — the same tests rewritten with Playwright's TypeScript interface.
+Use the following commands or existing Makefile targets to run browser-based end-to-end tests against an isolated test database. The Playwright TypeScript specs live in `tests/e2e/`; the only prerequisite is the Node.js dependencies (`npm install`).
 
 Required execution order:
 1. Start a fresh isolated e2e database (PostgreSQL test container on port `5433`):
@@ -371,14 +368,9 @@ Required execution order:
    make e2e-server
    ```
 
-3. In a separate terminal, run the Pytest-Playwright tests:
+3. In a separate terminal, run the Playwright TypeScript tests:
    ```sh
    make e2e-test
-   ```
-
-   or the Playwright TypeScript tests:
-   ```sh
-   make e2e-test-ts
    ```
 
 4. Kill the terminal process running the e2e server as needed (eg. `Ctrl + C`).
@@ -389,11 +381,11 @@ Required execution order:
    ```
 
 Notes:
-- The `e2e-test`/`e2e-test-ts` targets expect the e2e server to already be listening.
+- The `e2e-test` target expects the e2e server to already be listening.
 - The `e2e-server` target enables authentication bypass and role selection automatically so Playwright can exercise viewer, maintainer, and admin UI flows without a live Shibboleth login.
 - Viewer/maintainer/admin role assertions in e2e use the `/dev/mock-session-role` endpoint with the seeded `avdb-e2e` user.
 - `make e2e-db` uses a separate compose project (`avdb-e2e`) and no persistent volume for the test DB, so test data does not pollute local dev data.
-- The TypeScript specs run sequentially (`workers: 1`) to mirror the Pytest suite.
+- The specs run sequentially (`workers: 1`) to avoid interference between tests sharing the e2e database.
 
 ### One-time schema updates for existing local databases
 

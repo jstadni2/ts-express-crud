@@ -58,12 +58,11 @@ When creating or modifying end-to-end tests, use the existing Makefile testing i
 Required workflow:
 1. `make e2e-db`
 2. `make e2e-server`
-3. `make e2e-test` (Pytest-Playwright suite ported from the Flask app) and/or `make e2e-test-ts` (Playwright TypeScript suite)
+3. `make e2e-test` (Playwright TypeScript suite in `tests/e2e/`)
 
 Guidelines:
 - Always run e2e tests against the isolated e2e database/service stack (`avdb-e2e`) and not the normal dev database.
 - Keep e2e tests user-facing: exercise routes and forms through the browser instead of direct database writes unless explicitly requested.
-- The two suites must stay behaviorally equivalent: when changing one suite, apply the same change to the other.
 - If needed after test runs, clean up with `make e2e-db-down`.
 
 ## Git & Pull Request Workflow
