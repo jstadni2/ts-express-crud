@@ -4,8 +4,6 @@ POSTGRES_USER ?= avdb
 POSTGRES_PASSWORD ?= avdb
 POSTGRES_DB ?= avdb
 
-NODE ?= node
-NPM ?= npm
 E2E_BASE_URL := http://127.0.0.1:$(E2E_PORT)
 E2E_PORT := 5010
 E2E_POSTGRES_PORT ?= 5433
@@ -21,10 +19,10 @@ up-recreate:
 	docker compose build --no-cache && docker compose up --force-recreate
 
 build:
-	$(NPM) run build
+	npm run build
 
 typecheck:
-	$(NPM) run typecheck
+	npm run typecheck
 
 # Initialize the database schema from inside the web container
 db:
@@ -53,7 +51,7 @@ import-fake-records:
 
 # USE FOR LOCAL DEV ONLY, NOT PRODUCTION
 sso-client-secret:
-	@$(NODE) -e "console.log('SHIBBOLETH_CLIENT_SECRET=' + require('node:crypto').randomBytes(32).toString('base64url'))"
+	@node -e "console.log('SHIBBOLETH_CLIENT_SECRET=' + require('node:crypto').randomBytes(32).toString('base64url'))"
 
 # Create a fresh test db (no persistent volume) parallel to dev db
 e2e-db: build
