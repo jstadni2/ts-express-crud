@@ -8,7 +8,6 @@ RUN npm ci
 COPY tsconfig.json ./
 COPY scripts ./scripts
 COPY src ./src
-COPY dev ./dev
 RUN npm run build
 
 # --- Runtime ---

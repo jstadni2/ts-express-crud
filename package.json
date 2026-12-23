@@ -9,10 +9,11 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "build:dev": "tsc -p tsconfig.dev.json && node scripts/copy-assets.mjs",
     "start": "node dist/src/bootstrap.js",
     "dev": "node dist/dev/app_dev.js",
     "init-db": "node dist/src/init_db.js",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.dev.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "test:e2e": "playwright test"
   },
   "dependencies": {

@@ -70,7 +70,8 @@ e2e-db-down:
 	docker compose -p avdb-e2e down
 
 # Start the dev (auth bypass) app server for e2e runs
-e2e-server: build
+e2e-server:
+	npm run build:dev
 	SECRET_KEY=dev-secret-key \
 	DATABASE_URL=postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@localhost:$(E2E_POSTGRES_PORT)/$(POSTGRES_DB) \
 	PORT=$(E2E_PORT) \

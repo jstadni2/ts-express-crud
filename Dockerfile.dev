@@ -4,11 +4,11 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
-COPY tsconfig.json ./
+COPY tsconfig.json tsconfig.dev.json ./
 COPY scripts ./scripts
 COPY src ./src
 COPY dev ./dev
-RUN npm run build
+RUN npm run build:dev
 
 EXPOSE 8080
 

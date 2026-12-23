@@ -331,7 +331,7 @@ The local development infrastructure provides several Docker configurations to s
 2. Build the TypeScript app:
 
     ```sh
-    npm run build
+    npm run build:dev
     ```
 
 3. Initialize schema:
@@ -348,7 +348,7 @@ The local development infrastructure provides several Docker configurations to s
     node dist/dev/app_dev.js
     ```
 
-   For automatic rebuilds during development, rerun `npm run build` (or run `tsc -p tsconfig.json --watch` in another terminal) and restart the server, or use a process watcher such as `node --watch dist/dev/app_dev.js`.
+    For automatic rebuilds during development, rerun `npm run build:dev` (or run `tsc -p tsconfig.dev.json --watch` in another terminal) and restart the server, or use a process watcher such as `node --watch dist/dev/app_dev.js`.
 
 ### End-to-End Testing (Playwright)
 
